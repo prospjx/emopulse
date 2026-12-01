@@ -17,6 +17,7 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(50), nullable=False, default="user")
 
     mood_entries: Mapped[list["MoodEntry"]] = relationship(back_populates="user")
+    alerts: Mapped[list["Alert"]] = relationship(back_populates="user")
 
 
 class MoodEntry(Base):
@@ -38,3 +39,21 @@ class MoodEntry(Base):
     )
 
     user: Mapped["User"] = relationship(back_populates="mood_entries")
+
+
+class Alert(Base):
+    """Database model representing a wellness risk alert for a user."""
+
+    __tablename__ = "alerts"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True, nullable=False)
+    risk_level: Mapped[str] = mapped_column(String(50), nullable=False)
+    message: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    user: Mapped["User"] = relationship(back_populates="alerts")
