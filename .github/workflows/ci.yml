@@ -117,11 +117,12 @@ jobs:
             docker network create emopulse-net || true
 
             docker pull mysql:8.0
+            docker pull louislam/uptime-kuma:1
             docker pull ${{ secrets.DOCKER_USERNAME }}/yourok-app:latest
             docker pull ${{ secrets.DOCKER_USERNAME }}/emopulse-frontend:latest
 
-            docker stop yourok-app emopulse-frontend emopulse-backend emopulse-mysql || true
-            docker rm yourok-app emopulse-frontend emopulse-backend emopulse-mysql || true
+            docker stop yourok-app emopulse-frontend emopulse-backend emopulse-mysql emopulse-uptime-kuma || true
+            docker rm yourok-app emopulse-frontend emopulse-backend emopulse-mysql emopulse-uptime-kuma || true
 
             docker run -d \
               --name emopulse-mysql \
@@ -154,3 +155,11 @@ jobs:
               --restart always \
               -p 80:80 \
               ${{ secrets.DOCKER_USERNAME }}/emopulse-frontend:latest
+
+            docker run -d \
+              --name emopulse-uptime-kuma \
+              --network emopulse-net \
+              --restart always \
+              -p 3001:3001 \
+              -v emopulse_uptime_kuma_data:/app/data \
+              louislam/uptime-kuma:1

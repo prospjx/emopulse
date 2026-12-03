@@ -39,5 +39,18 @@ services:
     depends_on:
       - backend
 
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: emopulse-uptime-kuma
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    volumes:
+      - uptime_kuma_data:/app/data
+    depends_on:
+      - frontend
+      - backend
+
 volumes:
   mysql_data:
+  uptime_kuma_data:
