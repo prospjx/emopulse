@@ -114,13 +114,43 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            docker pull ${{ secrets.DOCKER_USERNAME }}/yourok-app:latest
+            docker network create emopulse-net || true
 
-            docker stop yourok-app || true
-            docker rm yourok-app || true
+            docker pull mysql:8.0
+            docker pull ${{ secrets.DOCKER_USERNAME }}/yourok-app:latest
+            docker pull ${{ secrets.DOCKER_USERNAME }}/emopulse-frontend:latest
+
+            docker stop yourok-app emopulse-frontend emopulse-backend emopulse-mysql || true
+            docker rm yourok-app emopulse-frontend emopulse-backend emopulse-mysql || true
 
             docker run -d \
-              --name yourok-app \
+              --name emopulse-mysql \
+              --network emopulse-net \
               --restart always \
-              -p 80:8000 \
+              -e MYSQL_ROOT_PASSWORD=rootpassword \
+              -e MYSQL_DATABASE=emopulse \
+              -e MYSQL_USER=emopulse \
+              -e MYSQL_PASSWORD=emopulse \
+              -v emopulse_mysql_data:/var/lib/mysql \
+              mysql:8.0
+
+            until docker exec emopulse-mysql mysqladmin ping -h localhost -u root -prootpassword --silent; do
+              echo "Waiting for MySQL..."
+              sleep 2
+            done
+
+            docker run -d \
+              --name emopulse-backend \
+              --network emopulse-net \
+              --network-alias backend \
+              --restart always \
+              -e DATABASE_URL=mysql+pymysql://emopulse:emopulse@emopulse-mysql:3306/emopulse \
+              -p 8000:8000 \
               ${{ secrets.DOCKER_USERNAME }}/yourok-app:latest
+
+            docker run -d \
+              --name emopulse-frontend \
+              --network emopulse-net \
+              --restart always \
+              -p 80:80 \
+              ${{ secrets.DOCKER_USERNAME }}/emopulse-frontend:latest
