@@ -25,7 +25,7 @@ jobs:
           pip install -r backend/requirements.txt pytest httpx
 
       - name: Run backend tests
-        run: pytest backend/tests -v
+        run: python -m pytest backend/tests -v
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
