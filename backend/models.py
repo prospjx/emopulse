@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
@@ -32,6 +32,8 @@ class MoodEntry(Base):
     confidence: Mapped[int] = mapped_column(Integer, nullable=False)
     mood: Mapped[str] = mapped_column(String(50), nullable=False)
     journal_entry: Mapped[str | None] = mapped_column(Text, nullable=True)
+    sentiment_label: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    sentiment_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

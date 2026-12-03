@@ -26,6 +26,8 @@ class MoodEntryResponse(BaseModel):
     confidence: int
     mood: str
     journal_entry: str | None
+    sentiment_label: str | None
+    sentiment_score: float | None
     created_at: datetime
 
     @computed_field
@@ -43,5 +45,6 @@ class AnalyticsResponse(BaseModel):
     average_stress: float
     average_confidence: float
     average_resiliency_score: float
+    average_sentiment_score: float | None
     mood_distribution: dict[str, int]
     high_risk_alerts: int
